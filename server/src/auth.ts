@@ -1,4 +1,4 @@
-import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
+import { createHash, randomBytes, randomInt, scrypt, timingSafeEqual } from 'node:crypto'
 import { promisify } from 'node:util'
 import type { FastifyRequest } from 'fastify'
 import { HttpError, type Ctx } from './http.ts'
@@ -30,7 +30,7 @@ export function requireAdmin(req: FastifyRequest): User {
   return user
 }
 
-export async function authRoutes({ app, db }: Ctx) {
+export async function authRoutes({ app, db, sendMail }: Ctx) {
   // 帳號不存在時也做一次雜湊，回應時間才不會洩漏 Email 是否註冊過
   const decoy = await hashPassword(randomBytes(16).toString('hex'))
   const limited = { config: { rateLimit: { max: 10, timeWindow: '1 minute' } } }
@@ -94,6 +94,56 @@ export async function authRoutes({ app, db }: Ctx) {
     const ok = await verifyPassword(req.body.password, rows[0]?.hash ?? decoy)
     if (!rows[0] || !ok) throw new HttpError(401, 'Email 或密碼不正確')
     const { hash: _, ...user } = rows[0]
+    return startSession(user)
+  })
+
+  app.post<{ Body: { email: string } }>('/auth/forgot', {
+    ...limited,
+    schema: { body: { type: 'object', required: ['email'], properties: { email: { type: 'string', maxLength: 300 } } } },
+  }, async (req, reply) => {
+    if (!sendMail) throw new HttpError(503, '目前無法寄送重設信，請聯絡客服')
+    // 不等結果就回應：無論 Email 是否註冊過，用戶端看到的都一樣
+    void (async () => {
+      const code = String(randomInt(100_000_000)).padStart(8, '0')
+      const { rows } = await db.query<{ email: string }>(
+        `with u as (select id, email from users where lower(email) = lower($1)),
+              r as (insert into password_resets (user_id, code_hash) select id, $2 from u
+                    on conflict (user_id) do update set code_hash = excluded.code_hash, attempts = 0, created_at = now()
+                    where password_resets.created_at < now() - interval '1 minute' returning user_id)
+         select email from u join r on r.user_id = u.id`,
+        [req.body.email.trim(), await hashPassword(code)])
+      if (rows[0]) await sendMail(rows[0].email, '跑咖重設密碼', `你的驗證碼是 ${code}，15 分鐘內有效。\n\n如果不是你本人操作，請忽略這封信，密碼不會改變。`)
+    })().catch((e) => req.log.error(e))
+    return reply.code(204).send()
+  })
+
+  app.post<{ Body: { email: string; code: string; password: string } }>('/auth/reset', {
+    ...limited,
+    schema: {
+      body: {
+        type: 'object',
+        required: ['email', 'code', 'password'],
+        properties: {
+          email: { type: 'string', maxLength: 300 }, code: { type: 'string', maxLength: 20 },
+          password: { type: 'string', minLength: 8, maxLength: 200 },
+        },
+      },
+    },
+  }, async (req) => {
+    const wrong = new HttpError(400, '驗證碼不正確或已過期，請重新取得')
+    // 先扣次數再比對，並發猜測也只有 5 次機會
+    const { rows } = await db.query<User & { code: string }>(
+      `update password_resets r set attempts = attempts + 1 from users u
+       where u.id = r.user_id and lower(u.email) = lower($1) and r.attempts < 5 and r.created_at > now() - interval '15 minutes'
+       returning ${USER}, r.code_hash as code`, [req.body.email.trim()])
+    if (!rows[0] || !(await verifyPassword(req.body.code.trim(), rows[0].code))) throw wrong
+    const { code, ...user } = rows[0]
+    const { rowCount } = await db.query(
+      `with used as (delete from password_resets where user_id = $1 and code_hash = $2 returning user_id),
+            out as (delete from sessions where user_id in (select user_id from used))
+       update users set password_hash = $3 where id in (select user_id from used)`,
+      [user.id, code, await hashPassword(req.body.password)])
+    if (!rowCount) throw wrong // 同一組驗證碼已被用掉
     return startSession(user)
   })
 

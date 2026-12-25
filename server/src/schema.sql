@@ -141,3 +141,30 @@ create or replace function minutes_left(cafe bigint, minute integer) returns int
                   when opens <= minute + 10080 and minute + 10080 < closes then closes - minute - 10080 end)
   from cafe_hours where cafe_id = cafe
 $$;
+
+create table if not exists password_resets (
+  user_id    bigint primary key references users on delete cascade,
+  code_hash  text not null,
+  attempts   integer not null default 0,
+  created_at timestamptz not null default now()
+);
+
+create table if not exists review_reports (
+  cafe_id     bigint not null,
+  author_id   bigint not null,
+  reporter_id bigint not null references users on delete cascade,
+  reason      text not null,
+  created_at  timestamptz not null default now(),
+  primary key (cafe_id, author_id, reporter_id),
+  foreign key (cafe_id, author_id) references reviews (cafe_id, user_id) on delete cascade
+);
+create index if not exists review_reports_reporter_idx on review_reports (reporter_id);
+
+create table if not exists blocks (
+  user_id    bigint not null references users on delete cascade,
+  blocked_id bigint not null references users on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_id, blocked_id),
+  check (user_id <> blocked_id)
+);
+create index if not exists blocks_blocked_idx on blocks (blocked_id);

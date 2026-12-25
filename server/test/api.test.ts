@@ -13,11 +13,12 @@ const db = connect(process.env.TEST_DATABASE_URL ?? 'postgres://paoka:paoka@loca
 const uploads = mkdtempSync(join(tmpdir(), 'paoka-'))
 let clock = new Date('2026-12-28T04:00:00Z') // 週一 12:00 台北
 let app: Awaited<ReturnType<typeof buildApp>>
+const mails: { to: string; text: string }[] = []
 const HERE = { lat: 25.05, lng: 121.52 }
 
 before(async () => {
   await migrate(db)
-  app = await buildApp({ db, now: () => clock, uploads, rateLimits: false })
+  app = await buildApp({ db, now: () => clock, uploads, rateLimits: false, sendMail: async (to, _s, text) => { mails.push({ to, text }) } })
 })
 after(async () => { await app.close(); await db.end() })
 beforeEach(async () => {
@@ -272,4 +273,61 @@ test('Overture 匯入：轉換 IG，重跑不覆蓋已審核的修正', async ()
   await importSource(db, [{ ...source, address: '新地址' }])
   const { rows } = await db.query('select name, address from cafes')
   assert.deepEqual(rows, [{ name: '改過的名字', address: '新地址' }])
+})
+
+async function resetCode(email: string): Promise<string> {
+  mails.length = 0
+  assert.equal((await call('POST', '/auth/forgot', undefined, { email })).status, 204)
+  for (let i = 0; i < 100 && !mails.length; i++) await new Promise((r) => setTimeout(r, 20))
+  return /\d{8}/.exec(mails[0]!.text)![0]
+}
+
+test('忘記密碼：驗證碼只能用一次，舊登入失效', async () => {
+  const old = await signUp('amy')
+  const code = await resetCode('AMY@example.com')
+  assert.equal(mails[0]!.to, 'amy@example.com')
+  const reset = (c: string) => call('POST', '/auth/reset', undefined, { email: 'amy@example.com', code: c, password: 'newpassword' })
+  const both = await Promise.all([reset(code), reset(code)])
+  assert.deepEqual(both.map((r) => r.status).sort(), [200, 400])
+  assert.equal((await call('GET', '/me', old)).status, 401)
+  assert.equal((await call('GET', '/me', both.find((r) => r.status === 200)!.body.token)).status, 200)
+  assert.equal((await call('POST', '/auth/login', undefined, { email: 'amy@example.com', password: 'password1' })).status, 401)
+})
+
+test('忘記密碼：猜錯 5 次或過期就作廢，未註冊也回應相同', async () => {
+  await signUp('amy')
+  const reset = (code: string) => call('POST', '/auth/reset', undefined, { email: 'amy@example.com', code, password: 'newpassword' })
+  const code = await resetCode('amy@example.com')
+  for (let i = 0; i < 5; i++) assert.equal((await reset('nope')).status, 400)
+  assert.equal((await reset(code)).status, 400)
+  await db.query(`update password_resets set attempts = 0, created_at = now() - interval '16 minutes'`)
+  assert.equal((await reset(code)).status, 400)
+  assert.equal((await call('POST', '/auth/forgot', undefined, { email: 'nobody@example.com' })).status, 204)
+})
+
+test('檢舉與封鎖：自己立刻看不到，管理員可移除', async () => {
+  const id = await cafe('A')
+  const [amy, bob, boss] = [await signUp('amy'), await signUp('bob'), await signUp('boss')]
+  await db.query(`update users set is_admin = true where email = 'boss@example.com'`)
+  await call('PUT', `/cafes/${id}/review`, bob, { stars: 1, comment: '不當內容' })
+  const bobId = (await call('GET', '/me', bob)).body.id
+  const seen = async (token?: string) => (await call('GET', `/cafes/${id}/reviews`, token)).body.reviews.length
+  const report = (token: string | undefined, reason = '其他不當內容') => call('POST', `/cafes/${id}/reviews/${bobId}/report`, token, { reason })
+
+  await call('PUT', `/blocks/${bobId}`, amy)
+  assert.deepEqual([await seen(amy), await seen(boss), await seen()], [0, 1, 1])
+  assert.equal((await call('GET', '/blocks', amy)).body.users[0].displayName, 'bob')
+  await call('DELETE', `/blocks/${bobId}`, amy)
+  assert.equal(await seen(amy), 1)
+
+  assert.equal((await report(undefined)).status, 401)
+  assert.equal((await report(bob)).status, 400)
+  assert.equal((await report(amy)).status, 204)
+  assert.equal((await report(amy)).status, 204)
+  assert.deepEqual([await seen(amy), await seen()], [0, 1])
+  assert.equal((await call('GET', '/admin/reports', amy)).status, 403)
+  assert.equal((await call('GET', '/admin/reports', boss)).body.reports[0].reports, 1)
+  await call('POST', `/admin/reports/${id}/${bobId}`, boss, { remove: true })
+  assert.equal((await call('GET', '/admin/reports', boss)).body.reports.length, 0)
+  assert.deepEqual([await seen(), (await list())[0]!.votes], [0, 0])
 })

@@ -1,7 +1,8 @@
 import type { FastifyInstance } from 'fastify'
 import type { Db } from './db.ts'
+import type { SendMail } from './mail.ts'
 
-export type Ctx = { app: FastifyInstance; db: Db; now: () => Date; uploads: string }
+export type Ctx = { app: FastifyInstance; db: Db; now: () => Date; uploads: string; sendMail?: SendMail }
 
 export class HttpError extends Error {
   statusCode: number

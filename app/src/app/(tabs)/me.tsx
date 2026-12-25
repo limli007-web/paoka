@@ -3,7 +3,7 @@ import { router } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { api, errorText } from '../../api'
+import { api, errorText, PRIVACY_URL } from '../../api'
 import { Button, Empty, Field, Message, type IconName } from '../../components/ui'
 import { isNearbyOn, nearbySupported, startNearby, stopNearby } from '../../nearby'
 import { useSession } from '../../session'
@@ -64,9 +64,11 @@ export default function Me() {
           {user.isAdmin && (
             <>
               <Row icon="checkmark-done-outline" label="審核用戶回報" onPress={() => router.push('/review-queue')} />
+              <Row icon="flag-outline" label="處理被檢舉的評論" onPress={() => router.push('/reports')} />
               <Row icon="clipboard-outline" label="貼上貼文，建立店家資料" onPress={() => router.push('/edit')} />
             </>
           )}
+          <Row icon="ban-outline" label="封鎖名單" onPress={() => router.push('/blocks')} />
           <Row icon="log-out-outline" label="登出" onPress={() => void signOut()} />
           {!deleting ? <Row icon="trash-outline" label="刪除帳號" danger onPress={() => setDeleting(true)} /> : (
             <View style={{ padding: 16, gap: 12 }}>
@@ -79,6 +81,7 @@ export default function Me() {
           )}
         </>
       )}
+      <Row icon="document-text-outline" label="隱私權政策與社群守則" onPress={() => void Linking.openURL(PRIVACY_URL)} />
       <Text style={[s.soft, { padding: 16 }]}>
         評分與評論只在跑咖內使用，不會影響 Google 評論。{'\n'}店家基本資料來自{' '}
         <Text accessibilityRole="link" style={{ textDecorationLine: 'underline' }} onPress={() => void Linking.openURL('https://docs.overturemaps.org/attribution/')}>Overture Maps Foundation（含 Meta、Foursquare、Microsoft、AllThePlaces）</Text>。

@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react'
 import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { api, API_URL, errorText, query } from '../../api'
 import { ScoreTile } from '../../components/CafeRow'
+import { ReviewMenu } from '../../components/ReviewMenu'
 import { Button, Empty, Field, Message, Stars, type IconName } from '../../components/ui'
 import { useFavorite } from '../../favorite'
 import { distanceText, FACTS, openText, PRICE, PRICE_HINT } from '../../format'
@@ -117,6 +118,7 @@ export default function CafeScreen() {
               <Text style={s.soft}>{new Date(r.updatedAt).toLocaleDateString('zh-TW')}</Text>
             </View>
             {r.comment !== '' && <Text style={s.body}>{r.comment}</Text>}
+            <ReviewMenu cafeId={cafe.id} review={r} onHidden={() => void load()} />
           </View>
         ))}
         {reviews.hasMore && <Button kind="plain" title="看更多評價" onPress={() => void more()} />}

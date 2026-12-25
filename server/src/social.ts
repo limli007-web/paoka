@@ -16,8 +16,10 @@ export function socialRoutes({ app, db, now }: Ctx) {
     const { rows } = await db.query(
       `select r.user_id as "userId", u.display_name as author, r.stars, r.comment, r.updated_at as "updatedAt"
        from reviews r join users u on u.id = r.user_id where r.cafe_id = $1
+         and not exists (select 1 from blocks b where b.user_id = $4::bigint and b.blocked_id = r.user_id)
+         and not exists (select 1 from review_reports p where p.reporter_id = $4::bigint and p.cafe_id = r.cafe_id and p.author_id = r.user_id)
        order by r.updated_at desc, r.user_id limit $2 offset $3`,
-      [req.params.id, limit + 1, offset],
+      [req.params.id, limit + 1, offset, req.user?.id ?? null],
     )
     return { reviews: rows.slice(0, limit), hasMore: rows.length > limit }
   })

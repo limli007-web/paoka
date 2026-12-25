@@ -1,6 +1,7 @@
 import { storage } from './storage'
 
 export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000'
+export const PRIVACY_URL = `${API_URL}/privacy`
 export const TOKEN_KEY = 'paoka.token'
 
 export class ApiError extends Error {

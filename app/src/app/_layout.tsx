@@ -22,6 +22,8 @@ export default function Root() {
             <Stack.Screen name="login" options={{ title: '', presentation: 'modal' }} />
             <Stack.Screen name="suggest/[id]" options={{ title: '補充資訊' }} />
             <Stack.Screen name="review-queue" options={{ title: '待審核回報' }} />
+            <Stack.Screen name="reports" options={{ title: '被檢舉的評論' }} />
+            <Stack.Screen name="blocks" options={{ title: '封鎖名單' }} />
             <Stack.Screen name="edit" options={{ title: '編輯店家' }} />
           </Stack>
         </PlaceProvider>

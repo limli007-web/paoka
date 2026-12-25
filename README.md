@@ -41,7 +41,7 @@ Android 改用 `npx expo run:android`，並需設定 `GOOGLE_MAPS_ANDROID_KEY`�
 cd server && npm run make-admin -- 你的Email
 ```
 
-「我的」分頁會出現「審核用戶回報」與「貼上貼文，建立店家資料」。
+「我的」分頁會出現「審核用戶回報」、「處理被檢舉的評論」與「貼上貼文，建立店家資料」。
 
 ## 測試
 
@@ -58,11 +58,14 @@ cd server && npm test
 | `DATABASE_URL` | PostgreSQL 連線 |
 | `PORT` | 預設 3000 |
 | `UPLOADS_DIR` | 菜單照片存放處，需備份，預設 `uploads` |
+| `SMTP_URL`、`MAIL_FROM` | 寄送重設密碼信，例如 `smtps://帳號:密碼@smtp.服務商:465`。沒設定時忘記密碼會顯示暫不開放 |
+| `OPERATOR_NAME`、`CONTACT_EMAIL` | 顯示在隱私權政策（`/privacy`），上架前必填 |
 | `TRUST_PROXY=1` | 前面有反向代理時必設，否則限流會把所有人當成同一人 |
 
 ## 上架前還缺
 
-- 忘記密碼、Email 驗證（需要寄信服務）
-- 檢舉評論與封鎖用戶（App Store 對用戶內容的要求）
-- 隱私權政策與背景定位用途說明（兩個商店都會審）
+- 選定寄信服務並設定 `SMTP_URL`、`MAIL_FROM`
+- 確認 `/privacy` 的內容，填入營運者與聯絡信箱
+- 商店後台的隱私問卷與背景定位用途說明
+- 部署伺服器（需 HTTPS）
 - 在實體手機測試背景推薦
