@@ -4,6 +4,7 @@
 
 - `app/`：iOS／Android app（Expo）
 - `server/`：API（Node 22.18+、PostgreSQL 16）
+- `deploy/`：[部署到雲端主機的步驟](deploy/README.md)
 - [設計文件](docs/superpowers/specs/2026-12-25-paoka-design.md)
 
 ## 在電腦上跑起來
@@ -67,5 +68,5 @@ cd server && npm test
 - 選定寄信服務並設定 `SMTP_URL`、`MAIL_FROM`
 - 確認 `/privacy` 的內容，填入營運者與聯絡信箱
 - 商店後台的隱私問卷與背景定位用途說明
-- 部署伺服器（需 HTTPS）
+- 把伺服器部署到主機（設定檔已備妥，見 [deploy/README.md](deploy/README.md)）
 - 在實體手機測試背景推薦
