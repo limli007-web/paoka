@@ -56,7 +56,7 @@ export default function Me() {
           <View style={s.row}>
             <View style={{ flex: 1, gap: 3 }}>
               <Text style={s.rowText}>附近高分推薦</Text>
-              <Text style={s.soft}>{nearbySupported ? '走到 4.3 分以上的店附近時通知你，一天最多一則。你的位置不會被儲存。' : '這項功能需要使用手機 app。'}</Text>
+              <Text style={s.soft}>{nearbySupported ? '走到 4.3 分以上的店附近時通知你，一天最多一則。你的位置不會被儲存。' : '目前的測試環境不支援背景定位，正式安裝的手機 app 才能使用。'}</Text>
               <Message text={note} />
             </View>
             <Switch accessibilityLabel="附近高分推薦" value={nearby} disabled={!nearbySupported} onValueChange={(v) => void toggleNearby(v)} trackColor={{ true: color.green }} />

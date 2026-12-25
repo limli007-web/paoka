@@ -1,0 +1,33 @@
+# 私人測試用：在自己的電腦跑後端，沒有 HTTPS。正式上線請用 compose.yaml。
+name: paoka-local
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: paoka
+      POSTGRES_DB: paoka
+      POSTGRES_PASSWORD: local-only # 資料庫沒有對外開放連接埠
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U paoka -d paoka
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  api:
+    build: ../server
+    depends_on:
+      db: { condition: service_healthy }
+    # 每次啟動都匯入店家資料；不會蓋掉你改過的內容
+    command: sh -c "node src/import.ts && exec node src/main.ts"
+    environment:
+      DATABASE_URL: postgres://paoka:local-only@db/paoka
+    ports: ['3000:3000']
+    volumes: [uploads:/uploads]
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://localhost:3000/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+volumes:
+  db:
+  uploads:

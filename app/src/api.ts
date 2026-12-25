@@ -1,6 +1,9 @@
+import Constants from 'expo-constants'
 import { storage } from './storage'
 
-export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? 'http://localhost:3000'
+/** 開發時沒指定網址，就連到執行 expo start 的那台電腦，手機不必另外設定 IP */
+const devHost = __DEV__ ? Constants.expoConfig?.hostUri?.split(':')[0] : undefined
+export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? `http://${devHost ?? 'localhost'}:3000`
 export const PRIVACY_URL = `${API_URL}/privacy`
 export const TOKEN_KEY = 'paoka.token'
 

@@ -1,3 +1,4 @@
+import { isRunningInExpoGo } from 'expo'
 import * as Location from 'expo-location'
 import * as Notifications from 'expo-notifications'
 import { router } from 'expo-router'
@@ -12,7 +13,8 @@ const TASK = 'paoka.nearby'
 const LAST_DAY = 'paoka.lastRecommendation'
 const taipeiDay = () => new Date(Date.now() + 8 * 3_600_000).toISOString().slice(0, 10)
 
-export const nearbySupported = true
+/** Expo Go 不支援背景定位，要用自行建置的版本 */
+export const nearbySupported = !isRunningInExpoGo()
 
 // 必須在模組載入時定義：系統可能在背景直接喚醒 app
 TaskManager.defineTask<{ locations?: Location.LocationObject[] }>(TASK, async ({ data, error }) => {
@@ -41,6 +43,7 @@ Notifications.setNotificationHandler({
 })
 
 export async function isNearbyOn(): Promise<boolean> {
+  if (!nearbySupported) return false
   return Location.hasStartedLocationUpdatesAsync(TASK).catch(() => false)
 }
 

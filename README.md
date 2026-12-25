@@ -5,7 +5,10 @@
 - `app/`：iOS／Android app（Expo）
 - `server/`：API（Node 22.18+、PostgreSQL 16）
 - `deploy/`：[部署到雲端主機的步驟](deploy/README.md)
+- [私人測試步驟](docs/private-testing.md)
 - [設計文件](docs/superpowers/specs/2026-12-25-paoka-design.md)
+
+想先自己試用，看[私人測試步驟](docs/private-testing.md)，不需要租主機。
 
 ## 在電腦上跑起來
 
