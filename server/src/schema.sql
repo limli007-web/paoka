@@ -37,6 +37,7 @@ create table if not exists cafes (
   star_sum      integer not null default 0,
   star_count    integer not null default 0
 );
+alter table cafes add column if not exists source_id text unique; -- Overture Maps 的 id；管理員新增的店為 null
 create index if not exists cafes_lat_lng_idx on cafes (lat, lng);
 
 create table if not exists cafe_hours (

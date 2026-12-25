@@ -81,7 +81,7 @@ export default function Me() {
       )}
       <Text style={[s.soft, { padding: 16 }]}>
         評分與評論只在跑咖內使用，不會影響 Google 評論。{'\n'}店家基本資料來自{' '}
-        <Text accessibilityRole="link" style={{ textDecorationLine: 'underline' }} onPress={() => void Linking.openURL('https://www.openstreetmap.org/copyright')}>OpenStreetMap 貢獻者</Text>。
+        <Text accessibilityRole="link" style={{ textDecorationLine: 'underline' }} onPress={() => void Linking.openURL('https://docs.overturemaps.org/attribution/')}>Overture Maps Foundation（含 Meta、Foursquare、Microsoft、AllThePlaces）</Text>。
       </Text>
     </ScrollView>
   )

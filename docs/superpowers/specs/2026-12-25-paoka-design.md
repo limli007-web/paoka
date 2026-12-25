@@ -30,12 +30,14 @@ Google 評論同步、多城市、社群追蹤、店家後台、訂位、用戶�
 
 ## 技術 (實作決定)
 - `app/`：Expo (React Native, TypeScript)。`server/`：Node 22 + Fastify + PostgreSQL 16。
-- 店家資料來自 OpenStreetMap（ODbL，可儲存，須標示來源），其餘由用戶回報補齊。
+- 店家資料來自 Overture Maps（CDLA-Permissive-2.0 等，可儲存，標示來源）：店名、地址、座標、IG、網站。
+  可信度 ≥ 0.7 才收，不含營業時間、菜單與環境；其餘由管理員與用戶補齊。
+  `src/import-osm.ts`、`src/cities.ts` 是先前的 OpenStreetMap 版本，已停用。
 - 推播採「手機移動 → 問伺服器有無推薦 → 本機通知」：伺服器不保存用戶位置，也不需推播憑證。
 - 管理員在 app 內審核回報。帳號可自行刪除（App Store 要求）。
 
 ## 追加需求（2026-12-25，使用者提出）
 1. **從 IG Reels、Threads、Google、論壇取得資料**：這些平台不開放自動抓取（IG/Threads/Google 的條款；PTT 的 robots.txt 禁止 AI 代理），因此做成「管理員貼上貼文文字 → 自動拆欄位 → 確認存檔」，並保留原文連結。店家頁也提供 IG／Threads／Google 的搜尋按鈕。用戶回報 → 管理員審核或直接編輯。
-2. **加入台中**：城市清單在 `server/src/cities.ts`、`app/src/cities.ts`，各加一行即可擴充。
+2. **加入台中**：城市清單在 `server/scripts/fetch_overture.py`、`app/src/cities.ts`。
 3. **人性化**：步行分鐘數、快打烊提醒、需要時才要求登入、空結果提供下一步、分數無條件捨去避免誤解。
 4. **圖示**：會跑的咖啡杯，原始檔 `app/assets/icon.svg`。

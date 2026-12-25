@@ -14,7 +14,7 @@
 cd server && npm install && npm run import && npm start
 ```
 
-`npm run import` 從 OpenStreetMap 匯入台北、台中的咖啡廳，可定期重跑，不會蓋掉審核過的修正。
+`npm run import` 匯入 `server/data/cafes.json`（台北、台中真實店家，來自 Overture Maps）。要更新資料，先執行 `python scripts/fetch_overture.py`（需 `pip install pyarrow`）再匯入；不會蓋掉審核過的修正。
 只想先看畫面，改用 `npm run seed:demo` 建立示範資料（不要用在正式環境）。
 
 另開一個終端機：

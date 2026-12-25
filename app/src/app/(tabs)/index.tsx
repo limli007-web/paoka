@@ -9,7 +9,7 @@ import { CafeMap } from '../../components/CafeMap'
 import { CafeRow } from '../../components/CafeRow'
 import { countFilters, FilterSheet, NO_FILTERS, type Filters } from '../../components/FilterSheet'
 import { Button, Chip, Empty } from '../../components/ui'
-import { distanceText, scoreText } from '../../format'
+import { distanceText, FACTS, scoreText } from '../../format'
 import { usePlace } from '../../place'
 import { useSession } from '../../session'
 import { color } from '../../theme'
@@ -131,13 +131,13 @@ export default function Explore() {
         ListEmptyComponent={
           loading ? <ActivityIndicator color={color.green} style={{ padding: 40 }} />
           : error ? <Empty icon="cloud-offline-outline" title="載入失敗" body={error}><Button title="再試一次" onPress={() => void load(0)} /></Empty>
-          : <Empty icon="cafe-outline" title="這裡沒有符合的店" body={active ? '放寬一點條件，也許好店就出現了。' : '換個關鍵字，或把範圍拉遠一點。'}>
+          : <Empty icon="cafe-outline" title="這裡沒有符合的店" body={FACTS.some((f) => filters[f.key]) || filters.openNow ? '附近的店可能還沒有人回報這些資訊。去過的話，到店家頁幫大家補一筆吧。' : active ? '放寬一點條件，也許好店就出現了。' : '換個關鍵字，或把範圍拉遠一點。'}>
               {active > 0 && <Button title="清除篩選" onPress={() => setFilters(NO_FILTERS)} />}
               {filters.radius < 10000 && !q && <Button kind="plain" title="擴大到 10 公里" onPress={() => setFilters((f) => ({ ...f, radius: 10000 }))} />}
             </Empty>
         }
         ListFooterComponent={cafes.length > 0 && !error ? (
-          <Text accessibilityRole="link" onPress={() => void Linking.openURL('https://www.openstreetmap.org/copyright')} style={s.credit}>店家基本資料 © OpenStreetMap 貢獻者</Text>
+          <Text accessibilityRole="link" onPress={() => void Linking.openURL('https://docs.overturemaps.org/attribution/')} style={s.credit}>店家基本資料：Overture Maps Foundation</Text>
         ) : undefined}
       />
       <FilterSheet open={sheet} value={filters} onChange={setFilters} onClose={() => setSheet(false)}

@@ -24,10 +24,12 @@ export function CafeMap({ center, radius, cafes }: { center: Point; radius: numb
       {cafes.map((c) => {
         const x = (c.lng - center.lng) * 111_320 * Math.cos((center.lat * Math.PI) / 180) * px
         const y = -(c.lat - center.lat) * 111_320 * px
+        const rated = c.score !== null
         return (
           <Pressable key={c.id} accessibilityRole="link" accessibilityLabel={c.name} onPress={() => router.push(`/cafe/${c.id}`)}
-            style={[at(x - 18, y - 14), { width: 36, height: 28, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: isTop(c) ? color.yellow : color.white, borderWidth: 1, borderColor: color.ink }]}>
-            <Text style={{ fontWeight: '700', fontSize: 13, color: color.ink }}>{c.score === null ? '–' : scoreText(c.score)}</Text>
+            hitSlop={rated ? 0 : 8}
+            style={[at(x - (rated ? 18 : 6), y - (rated ? 14 : 6)), { width: rated ? 36 : 12, height: rated ? 28 : 12, borderRadius: rated ? 10 : 6, zIndex: rated ? 1 : 0, alignItems: 'center', justifyContent: 'center', backgroundColor: isTop(c) ? color.yellow : color.white, borderWidth: 1, borderColor: color.ink }]}>
+            {c.score !== null && <Text style={{ fontWeight: '700', fontSize: 13, color: color.ink }}>{scoreText(c.score)}</Text>}
           </Pressable>
         )
       })}

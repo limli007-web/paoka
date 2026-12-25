@@ -15,7 +15,8 @@ export const SUMMARY = `
   distance_m($1::float8, $2::float8, c.lat, c.lng) as distance,
   is_open(c.id, $3::int) as "openNow", minutes_left(c.id, $3::int) as "minutesLeft",
   exists (select 1 from favorites f where f.cafe_id = c.id and f.user_id = $4::bigint) as "isFavorite"`
-export const FROM = 'from cafes c cross join (select site_mean() as mean) m'
+/** offset 0 讓全站平均只算一次；少了它，Postgres 會攤平子查詢、每一列都重算 */
+export const FROM = 'from cafes c cross join (select site_mean() as mean offset 0) m'
 
 /** 高分、近、沒評過、沒倒、不是已知休息中。參數同 SUMMARY。 */
 export const RECOMMENDABLE = `

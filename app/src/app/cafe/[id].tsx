@@ -64,7 +64,7 @@ export default function CafeScreen() {
       <View style={s.actions}>
         <Action icon="navigate" label="帶我去" onPress={() => open(`https://www.google.com/maps/dir/?api=1&destination=${cafe.lat},${cafe.lng}`)} />
         {cafe.instagram && <Action icon="logo-instagram" label="Instagram" onPress={() => open(`https://www.instagram.com/${cafe.instagram}/`)} />}
-        {cafe.website && <Action icon="globe-outline" label="網站" onPress={() => open(cafe.website!)} />}
+        {cafe.website && <Action icon={/facebook\.com/.test(cafe.website) ? 'logo-facebook' : 'globe-outline'} label={/facebook\.com/.test(cafe.website) ? 'Facebook' : '網站'} onPress={() => open(cafe.website!)} />}
       </View>
 
       {(known.length > 0 || cafe.priceLevel) && (

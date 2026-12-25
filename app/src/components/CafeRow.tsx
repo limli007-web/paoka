@@ -34,10 +34,10 @@ export function CafeRow({ cafe }: { cafe: Cafe }) {
         <View style={{ flex: 1, gap: 3 }}>
           <Text style={s.name} numberOfLines={1}>{cafe.name}</Text>
           <Text style={s.meta} numberOfLines={1}>
-            <Text style={{ color: urgent ? color.red : cafe.openNow ? color.green : color.soft, fontWeight: '600' }}>{status}</Text>
-            {cafe.distance !== null && `　${distanceText(cafe.distance)}`}
+            {(cafe.closed || cafe.openNow !== null) && <Text style={{ color: urgent ? color.red : cafe.openNow ? color.green : color.soft, fontWeight: '600' }}>{status}　</Text>}
+            {distanceText(cafe.distance)}
           </Text>
-          {facts.length > 0 && <Text style={s.meta} numberOfLines={1}>{facts.join('・')}</Text>}
+          {(facts.length > 0 || cafe.address) && <Text style={s.meta} numberOfLines={1}>{facts.length ? facts.join('・') : cafe.address}</Text>}
         </View>
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel={favorite.on ? `取消收藏 ${cafe.name}` : `收藏 ${cafe.name}`} onPress={favorite.toggle} style={s.heart}>

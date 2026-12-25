@@ -6,6 +6,7 @@ import { after, before, beforeEach, test } from 'node:test'
 import { buildApp } from '../src/app.ts'
 import { connect, migrate } from '../src/db.ts'
 import { extractFacts } from '../src/extract.ts'
+import { importSource } from '../src/import.ts'
 import { importCafes, toCafe } from '../src/import-osm.ts'
 
 const db = connect(process.env.TEST_DATABASE_URL ?? 'postgres://paoka:paoka@localhost/paoka_test')
@@ -260,4 +261,15 @@ test('管理員可新增與修改店家，並保留出處', async () => {
   detail = (await call('GET', `/cafes/${id}`)).body
   assert.deepEqual([detail.name, detail.openNow, detail.hasSockets], ['新店', null, null])
   assert.equal((await save(boss, { id: 999, fields: {} })).status, 404)
+})
+
+test('Overture 匯入：轉換 IG，重跑不覆蓋已審核的修正', async () => {
+  const source = { id: 'x1', name: '測試咖啡', address: '台北市大安區某路1號', ...HERE, instagram: 'https://www.instagram.com/test_cafe/?igsh=abc', website: 'javascript:alert(1)' }
+  await importSource(db, [source])
+  const detail = (await call('GET', `/cafes/${(await list())[0]!.id}`)).body
+  assert.deepEqual([detail.instagram, detail.website], ['test_cafe', null])
+  await db.query(`update cafes set name = '改過的名字', reviewed_fields = '{name}'`)
+  await importSource(db, [{ ...source, address: '新地址' }])
+  const { rows } = await db.query('select name, address from cafes')
+  assert.deepEqual(rows, [{ name: '改過的名字', address: '新地址' }])
 })

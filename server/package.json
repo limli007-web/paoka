@@ -9,7 +9,7 @@
     "start": "node src/main.ts",
     "dev": "node --watch src/main.ts",
     "migrate": "node src/migrate.ts",
-    "import": "node src/import-osm.ts",
+    "import": "node src/import.ts",
     "seed:demo": "node src/seed-demo.ts",
     "make-admin": "node src/make-admin.ts",
     "test": "node --test --test-concurrency=1 test/*.test.ts",
