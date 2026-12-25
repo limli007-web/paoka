@@ -1,0 +1,68 @@
+# 跑咖
+
+給跑咖族的 app：找附近咖啡廳、篩選、評分、收藏，走到高分店附近時提醒你。首發台北、台中。
+
+- `app/`：iOS／Android app（Expo）
+- `server/`：API（Node 22.18+、PostgreSQL 16）
+- [設計文件](docs/superpowers/specs/2026-12-25-paoka-design.md)
+
+## 在電腦上跑起來
+
+先建立 PostgreSQL 資料庫 `paoka`，連線位置用 `DATABASE_URL` 指定（預設 `postgres://paoka:paoka@localhost/paoka`）。
+
+```bash
+cd server && npm install && npm run import && npm start
+```
+
+`npm run import` 從 OpenStreetMap 匯入台北、台中的咖啡廳，可定期重跑，不會蓋掉審核過的修正。
+只想先看畫面，改用 `npm run seed:demo` 建立示範資料（不要用在正式環境）。
+
+另開一個終端機：
+
+```bash
+cd app && npm install && npm run web
+```
+
+## 在手機上測試
+
+地圖與背景推薦需要自行建置的版本（development build）。`EXPO_PUBLIC_API_URL` 要填手機連得到的位址，不能是 localhost。
+
+```bash
+cd app && EXPO_PUBLIC_API_URL=http://你的電腦IP:3000 npx expo run:ios
+```
+
+Android 改用 `npx expo run:android`，並需設定 `GOOGLE_MAPS_ANDROID_KEY`（Google Maps SDK for Android 金鑰）。iOS 用 Apple 地圖，不需金鑰。
+
+## 管理員
+
+先在 app 註冊，再執行：
+
+```bash
+cd server && npm run make-admin -- 你的Email
+```
+
+「我的」分頁會出現「審核用戶回報」與「貼上貼文，建立店家資料」。
+
+## 測試
+
+需要空的 `paoka_test` 資料庫（測試會清空它），可用 `TEST_DATABASE_URL` 指定。
+
+```bash
+cd server && npm test
+```
+
+## 伺服器設定
+
+| 變數 | 用途 |
+|---|---|
+| `DATABASE_URL` | PostgreSQL 連線 |
+| `PORT` | 預設 3000 |
+| `UPLOADS_DIR` | 菜單照片存放處，需備份，預設 `uploads` |
+| `TRUST_PROXY=1` | 前面有反向代理時必設，否則限流會把所有人當成同一人 |
+
+## 上架前還缺
+
+- 忘記密碼、Email 驗證（需要寄信服務）
+- 檢舉評論與封鎖用戶（App Store 對用戶內容的要求）
+- 隱私權政策與背景定位用途說明（兩個商店都會審）
+- 在實體手機測試背景推薦

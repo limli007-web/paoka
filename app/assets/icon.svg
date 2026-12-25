@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+<rect id="bg" width="1024" height="1024" fill="#FFC629"/>
+<g id="art" transform="translate(14 -38) scale(1.03)" stroke-linecap="round" stroke-linejoin="round">
+ <g stroke="#fff" stroke-width="34" fill="none"><path d="M96 430H214"/><path d="M60 540H190"/><path d="M118 650H226"/></g>
+ <path d="M690 610 L826 652 L884 566" fill="none" stroke="#10291F" stroke-width="42"/>
+ <!-- legs -->
+ <g fill="none" stroke="#10291F" stroke-width="46"><path d="M452 700 L372 770 L262 742"/><path d="M596 700 L676 768 L640 872"/></g>
+ <!-- shoes -->
+ <path d="M280 700 L236 796 Q226 818 204 808 L182 798 Q166 790 172 770 L212 672 Q250 676 280 700Z" fill="#F0442E"/>
+ <path d="M604 846 L690 850 Q770 872 780 904 Q784 926 758 926 L616 926 Q596 926 596 906Z" fill="#F0442E"/>
+ <path d="M600 912H776" stroke="#fff" stroke-width="20"/><path d="M178 782L216 690" stroke="#fff" stroke-width="20"/>
+ <g transform="rotate(10 540 480)">
+  <!-- handle at the back -->
+  <path d="M356 420 H318 Q246 420 246 496 Q246 572 326 572 H372" fill="none" stroke="#0B6B4F" stroke-width="48"/>
+  <!-- mug -->
+  <path d="M340 340 H760 V560 Q760 716 604 716 H496 Q340 716 340 560Z" fill="#0B6B4F"/>
+  <ellipse cx="550" cy="340" rx="210" ry="54" fill="#fff"/><ellipse cx="550" cy="344" rx="176" ry="36" fill="#6B3A1E"/>
+  <!-- face -->
+  <ellipse cx="600" cy="500" rx="24" ry="34" fill="#fff"/><ellipse cx="704" cy="500" rx="22" ry="34" fill="#fff"/>
+  <circle cx="608" cy="506" r="13" fill="#10291F"/><circle cx="711" cy="506" r="13" fill="#10291F"/>
+  <path d="M618 574 Q656 622 698 574Z" fill="#fff"/>
+ </g>
+ <!-- splash flying back -->
+ <path d="M470 262 Q430 150 320 168 Q376 196 384 250 Q330 226 284 254 Q370 268 420 322Z" fill="#6B3A1E"/>
+ <circle cx="236" cy="190" r="24" fill="#6B3A1E"/>
+</g></svg>
