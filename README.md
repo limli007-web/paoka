@@ -5,6 +5,7 @@
 - `app/`：網頁版與 iOS／Android app，共用同一套程式（Expo）
 - `server/`：API（Node 22.18+、PostgreSQL 16）
 - `deploy/`：[部署到雲端主機的步驟](deploy/README.md)
+- [目前進度與下一步](docs/status.md)
 - [私人測試步驟](docs/private-testing.md)
 - [設計文件](docs/superpowers/specs/2026-12-25-paoka-design.md)
 
