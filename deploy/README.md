@@ -1,11 +1,11 @@
 # 部署伺服器
 
-一台 Linux 雲端主機，跑三個容器：資料庫、API、Caddy（自動申請並更新 HTTPS 憑證）。
+一台 Linux 雲端主機，跑三個容器：資料庫、API、web（Caddy：提供網頁版，並自動申請、更新 HTTPS 憑證）。
 
 ## 先準備
 
 - **主機**：Ubuntu 24.04，記憶體 2 GB 以上。選離台灣近的機房，例如台灣、東京、香港。
-- **網域**：例如 `api.你的網域`，新增一筆 A 記錄指向主機 IP。
+- **網域**：例如 `paoka.你的網域`，新增一筆 A 記錄指向主機 IP。
 - **防火牆**：開放 TCP 22、80、443。80 不能關，申請憑證要用。
 
 以下指令都在主機上執行。
@@ -48,20 +48,22 @@ docker compose up -d --build --wait
 docker compose run --rm api npm run import
 ```
 
-用瀏覽器開 `https://你的網域/health`，看到 `{"ok":true}` 就完成了。
+用瀏覽器開 `https://你的網域`，看到咖啡廳地圖就完成了。手機可用瀏覽器選單的「加入主畫面」，之後像 app 一樣開啟。
 
-## 讓 app 連到這台伺服器
+打不開時，先看 `https://你的網域/api/health` 有沒有顯示 `{"ok":true}`。
 
-在自己的電腦上，建置 app 時指定網址：
-
-```bash
-cd app && EXPO_PUBLIC_API_URL=https://你的網域 npx expo run:ios
-```
-
-在 app 註冊後，回到主機把自己設為管理員：
+接著在網頁上註冊，回到主機把自己設為管理員，再登出登入一次：
 
 ```bash
 docker compose exec api npm run make-admin -- 你的Email
+```
+
+## 讓手機 app 連到這台伺服器（選用）
+
+網頁版不需要這步。在自己的電腦上，建置 app 時指定網址，結尾要有 `/api`：
+
+```bash
+cd app && EXPO_PUBLIC_API_URL=https://你的網域/api npx expo run:ios
 ```
 
 ## 日常維護

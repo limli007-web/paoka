@@ -10,6 +10,7 @@ import { CafeRow } from '../../components/CafeRow'
 import { countFilters, FilterSheet, NO_FILTERS, type Filters } from '../../components/FilterSheet'
 import { Button, Chip, Empty } from '../../components/ui'
 import { distanceText, FACTS, scoreText } from '../../format'
+import { useWide } from '../../layout'
 import { usePlace } from '../../place'
 import { useSession } from '../../session'
 import { color } from '../../theme'
@@ -20,6 +21,7 @@ const PAGE = 50
 export default function Explore() {
   const insets = useSafeAreaInsets()
   const { user } = useSession()
+  const wide = useWide()
   const { place, useHere, useCity } = usePlace()
   const [text, setText] = useState('')
   const [q, setQ] = useState('')
@@ -72,10 +74,11 @@ export default function Explore() {
   const toggle = (key: 'openNow' | 'quiet' | 'hasSockets' | 'noTimeLimit') => setFilters((f) => ({ ...f, [key]: !f[key] }))
   const browsing = !q && active === 0
 
+  const map = place && <CafeMap center={place.point} radius={q ? 20000 : filters.radius} cafes={cafes} showUser={place.mode === 'here'} />
   const header = (
     <View>
       {place?.notice && <Text style={s.notice}>{place.notice}</Text>}
-      {place && <View style={s.map}><CafeMap center={place.point} radius={q ? 20000 : filters.radius} cafes={cafes} showUser={place.mode === 'here'} /></View>}
+      {!wide && map && <View style={s.map}>{map}</View>}
       {browsing && picks.length > 0 && (
         <View style={s.picks}>
           <Text accessibilityRole="header" style={s.heading}>跑咖們最愛，走得到</Text>
@@ -98,8 +101,8 @@ export default function Explore() {
     </View>
   )
 
-  return (
-    <View style={{ flex: 1, paddingTop: insets.top }}>
+  const list = (
+    <View style={[{ paddingTop: insets.top }, wide ? s.side : { flex: 1 }]}>
       <View style={s.top}>
         <View style={s.places}>
           <Chip label="我附近" icon="navigate" on={place?.mode === 'here'} onPress={() => void useHere()} />
@@ -144,6 +147,8 @@ export default function Explore() {
         resultText={loading ? '搜尋中…' : cafes.length ? `看 ${cafes.length}${hasMore ? '+' : ''} 家店` : '沒有符合的店'} />
     </View>
   )
+  if (!wide) return list
+  return <View style={{ flex: 1, flexDirection: 'row' }}>{list}<View style={{ flex: 1 }}>{map}</View></View>
 }
 
 const s = StyleSheet.create({
@@ -152,7 +157,8 @@ const s = StyleSheet.create({
   search: { marginHorizontal: 16, height: 48, borderRadius: 14, backgroundColor: color.wash, flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 14 },
   searchInput: { flex: 1, fontSize: 16, color: color.ink, height: 48 },
   notice: { backgroundColor: '#FFF3CF', color: color.ink, fontSize: 14, lineHeight: 21, paddingHorizontal: 16, paddingVertical: 10 },
-  map: { height: 220 },
+  map: { height: 240 },
+  side: { width: 420, flexShrink: 0, borderRightWidth: 1, borderColor: color.line },
   picks: { paddingTop: 18, gap: 10 },
   heading: { fontSize: 18, fontWeight: '800', color: color.ink, paddingHorizontal: 16 },
   pick: { width: 168, padding: 14, borderRadius: 18, backgroundColor: color.yellow, gap: 2 },

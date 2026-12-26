@@ -28,6 +28,14 @@ services:
       interval: 5s
       timeout: 5s
       retries: 20
+  web:
+    build: { context: .., dockerfile: deploy/web.Dockerfile }
+    depends_on:
+      api: { condition: service_healthy }
+    environment:
+      SITE: ':80'
+    ports: ['8080:80']
+
 volumes:
   db:
   uploads:

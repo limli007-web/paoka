@@ -22,7 +22,7 @@ services:
       db: { condition: service_healthy }
     environment:
       DATABASE_URL: postgres://paoka:${DB_PASSWORD}@db/paoka
-      TRUST_PROXY: '1' # 對外只經過 caddy，沒有直接開放 3000 埠
+      TRUST_PROXY: '1' # 對外只經過 web，沒有直接開放 3000 埠
       SMTP_URL: ${SMTP_URL:-}
       MAIL_FROM: ${MAIL_FROM:-}
       OPERATOR_NAME: ${OPERATOR_NAME:?請在 .env 填 OPERATOR_NAME}
@@ -36,15 +36,14 @@ services:
     logging: &logs
       options: { max-size: 10m, max-file: '5' }
 
-  caddy:
-    image: caddy:2
+  web:
+    build: { context: .., dockerfile: deploy/web.Dockerfile }
     restart: unless-stopped
     depends_on: [api]
     ports: ['80:80', '443:443']
     environment:
-      DOMAIN: ${DOMAIN:?請在 .env 填 DOMAIN}
+      SITE: ${DOMAIN:?請在 .env 填 DOMAIN}
     volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy:/data
     logging: *logs
 

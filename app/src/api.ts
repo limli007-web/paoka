@@ -1,9 +1,12 @@
 import Constants from 'expo-constants'
+import { Platform } from 'react-native'
 import { storage } from './storage'
 
 /** 開發時沒指定網址，就連到執行 expo start 的那台電腦，手機不必另外設定 IP */
 const devHost = __DEV__ ? Constants.expoConfig?.hostUri?.split(':')[0] : undefined
-export const API_URL = process.env.EXPO_PUBLIC_API_URL ?? `http://${devHost ?? 'localhost'}:3000`
+export const API_URL = process.env.EXPO_PUBLIC_API_URL
+  ?? (Platform.OS === 'web' && !__DEV__ ? `${window.location.origin}/api` // 正式網頁版與 API 同網址
+    : `http://${devHost ?? 'localhost'}:3000`)
 export const PRIVACY_URL = `${API_URL}/privacy`
 export const TOKEN_KEY = 'paoka.token'
 

@@ -247,6 +247,17 @@ test('貼文拆解：只取明確資訊，否定句不誤判', () => {
   assert.equal(extractFacts('https://www.instagram.com/reel/abc123/').instagram, '')
 })
 
+test('接續營業不算打烊：24 小時、午夜接著開', async () => {
+  const [always, late] = [await cafe('不打烊'), await cafe('接續')]
+  await db.query('insert into cafe_hours select $1, d * 1440, (d + 1) * 1440 from generate_series(0, 6) d', [always])
+  await db.query('insert into cafe_hours values ($1, 480, 1440), ($1, 1440, 1560)', [late]) // 週一 08:00–24:00，週二 00:00–02:00
+  const left = async (id: number) => (await call('GET', `/cafes/${id}`)).body.minutesLeft
+  clock = new Date('2026-12-28T15:50:00Z') // 週一 23:50
+  assert.deepEqual([await left(always), await left(late)], [null, 130])
+  clock = new Date('2026-12-27T15:50:00Z') // 週日 23:50，隔天是下一週
+  assert.deepEqual([await left(always), await left(late)], [null, null])
+})
+
 test('管理員可新增與修改店家，並保留出處', async () => {
   const [amy, boss] = [await signUp('amy'), await signUp('boss')]
   await db.query(`update users set is_admin = true where email = 'boss@example.com'`)

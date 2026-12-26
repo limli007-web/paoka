@@ -20,7 +20,7 @@ export function privacyPage(operator: string, contact: string | undefined): stri
 <h2>照片</h2>
 <p>菜單照片上傳前會重新編碼，去除拍攝地點等資訊。審核通過後會公開顯示。</p>
 <h2>提供給第三方</h2>
-<p>我們不販售你的資料，也不用於廣告追蹤。寄送重設密碼信時，Email 會交給寄信服務處理。地圖由 Apple 或 Google 提供，適用其隱私權政策。開啟 Instagram、Threads、Facebook 或 Google 連結後，適用該網站的規定。</p>
+<p>我們不販售你的資料，也不用於廣告追蹤。寄送重設密碼信時，Email 會交給寄信服務處理。手機 app 的地圖由 Apple 或 Google 提供，適用其隱私權政策。網頁版的地圖圖片由內政部國土測繪中心提供，瀏覽器載入時，對方會收到你的 IP 位址和正在看的地圖範圍。開啟 Instagram、Threads、Facebook 或 Google 連結後，適用該網站的規定。</p>
 <h2>保存與刪除</h2>
 <p>資料保存到你刪除帳號為止。在 app 的「我的」→「刪除帳號」可立即刪除帳號、評分、評論、收藏、檢舉與封鎖名單。你回報的店家資訊與菜單照片會保留，但不再與你連結。無法使用 app 時，請用註冊的 Email 聯絡我們。</p>
 <p>你也可以來信要求查詢、更正或停止使用你的個人資料。</p>

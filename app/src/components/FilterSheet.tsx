@@ -25,7 +25,8 @@ export function FilterSheet({ open, value, onChange, onClose, resultText }: {
   const set = (patch: Partial<Filters>) => onChange({ ...value, ...patch })
   return (
     <Modal visible={open} transparent animationType="slide" onRequestClose={onClose}>
-      <Pressable style={s.shade} onPress={onClose} accessibilityLabel="關閉篩選" />
+      <View style={s.shade}>
+      <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel="關閉篩選" />
       <View style={[s.sheet, { paddingBottom: insets.bottom + 16 }]}>
         <View style={s.head}>
           <Text accessibilityRole="header" style={s.title}>找一家合適的</Text>
@@ -55,6 +56,7 @@ export function FilterSheet({ open, value, onChange, onClose, resultText }: {
         </ScrollView>
         <Button title={resultText} onPress={onClose} />
       </View>
+      </View>
     </Modal>
   )
 }
@@ -71,7 +73,7 @@ function Group({ title, note, children }: { title: string; note?: string; childr
 
 const s = StyleSheet.create({
   shade: { flex: 1, backgroundColor: '#10291F88' },
-  sheet: { maxHeight: '85%', backgroundColor: color.white, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, gap: 16 },
+  sheet: { maxHeight: '85%', width: '100%', maxWidth: 640, alignSelf: 'center', backgroundColor: color.white, borderTopLeftRadius: 24, borderTopRightRadius: 24, padding: 20, gap: 16 },
   head: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   title: { fontSize: 21, fontWeight: '800', color: color.ink },
   reset: { fontSize: 15, color: color.green, fontWeight: '600' },

@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons'
 import { router } from 'expo-router'
 import { useEffect, useState } from 'react'
-import { Linking, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native'
+import { Linking, Platform, Pressable, ScrollView, StyleSheet, Switch, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { api, errorText, PRIVACY_URL } from '../../api'
 import { Button, Empty, Field, Message, type IconName } from '../../components/ui'
@@ -42,7 +42,7 @@ export default function Me() {
   }
 
   return (
-    <ScrollView contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+    <ScrollView contentContainerStyle={{ paddingTop: insets.top, paddingBottom: 40, width: '100%', maxWidth: 720, alignSelf: 'center' }} keyboardShouldPersistTaps="handled">
       {!user ? (
         <Empty icon="person-circle-outline" title="加入跑咖" body="登入後可以評分、收藏，也能幫忙補齊店家資訊。">
           <Button title="登入或註冊" onPress={() => router.push('/login')} />
@@ -53,14 +53,17 @@ export default function Me() {
             <Text accessibilityRole="header" style={s.title}>{user.displayName}</Text>
             <Text style={s.soft}>{user.email}</Text>
           </View>
-          <View style={s.row}>
-            <View style={{ flex: 1, gap: 3 }}>
-              <Text style={s.rowText}>附近高分推薦</Text>
-              <Text style={s.soft}>{nearbySupported ? '走到 4.3 分以上的店附近時通知你，一天最多一則。你的位置不會被儲存。' : '目前的測試環境不支援背景定位，正式安裝的手機 app 才能使用。'}</Text>
-              <Message text={note} />
+          {/* 瀏覽器無法在背景取得位置，網頁版不顯示這個開關 */}
+          {Platform.OS !== 'web' && (
+            <View style={s.row}>
+              <View style={{ flex: 1, gap: 3 }}>
+                <Text style={s.rowText}>附近高分推薦</Text>
+                <Text style={s.soft}>{nearbySupported ? '走到 4.3 分以上的店附近時通知你，一天最多一則。你的位置不會被儲存。' : '目前的測試環境不支援背景定位，正式安裝的手機 app 才能使用。'}</Text>
+                <Message text={note} />
+              </View>
+              <Switch accessibilityLabel="附近高分推薦" value={nearby} disabled={!nearbySupported} onValueChange={(v) => void toggleNearby(v)} trackColor={{ true: color.green }} />
             </View>
-            <Switch accessibilityLabel="附近高分推薦" value={nearby} disabled={!nearbySupported} onValueChange={(v) => void toggleNearby(v)} trackColor={{ true: color.green }} />
-          </View>
+          )}
           {user.isAdmin && (
             <>
               <Row icon="checkmark-done-outline" label="審核用戶回報" onPress={() => router.push('/review-queue')} />

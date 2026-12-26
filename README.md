@@ -2,11 +2,13 @@
 
 給跑咖族的 app：找附近咖啡廳、篩選、評分、收藏，走到高分店附近時提醒你。首發台北、台中。
 
-- `app/`：iOS／Android app（Expo）
+- `app/`：網頁版與 iOS／Android app，共用同一套程式（Expo）
 - `server/`：API（Node 22.18+、PostgreSQL 16）
 - `deploy/`：[部署到雲端主機的步驟](deploy/README.md)
 - [私人測試步驟](docs/private-testing.md)
 - [設計文件](docs/superpowers/specs/2026-12-25-paoka-design.md)
+
+目前以網頁版優先。瀏覽器無法在背景取得位置，所以「走到附近自動通知」只有手機 app 有；網頁版改在開啟時顯示附近高分店。
 
 想先自己試用，看[私人測試步驟](docs/private-testing.md)，不需要租主機。
 
@@ -66,7 +68,7 @@ cd server && npm test
 | `OPERATOR_NAME`、`CONTACT_EMAIL` | 顯示在隱私權政策（`/privacy`），上架前必填 |
 | `TRUST_PROXY=1` | 前面有反向代理時必設，否則限流會把所有人當成同一人 |
 
-## 上架前還缺
+## 手機 app 上架前還缺
 
 - 選定寄信服務並設定 `SMTP_URL`、`MAIL_FROM`
 - 確認 `/privacy` 的內容，填入營運者與聯絡信箱

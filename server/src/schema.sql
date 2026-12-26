@@ -135,11 +135,10 @@ create or replace function is_open(cafe bigint, minute integer) returns boolean 
   from cafe_hours where cafe_id = cafe
 $$;
 
--- 距離打烊還有幾分鐘；沒開或未知為 null
+-- 距離打烊還有幾分鐘；沒開、未知或全年無休為 null。打烊時刻若接著下一段營業就不算打烊。
 create or replace function minutes_left(cafe bigint, minute integer) returns integer language sql stable as $$
-  select max(case when opens <= minute and minute < closes then closes - minute
-                  when opens <= minute + 10080 and minute + 10080 < closes then closes - minute - 10080 end)
-  from cafe_hours where cafe_id = cafe
+  select min((closes - minute - 1 + 10080) % 10080 + 1)
+  from cafe_hours where cafe_id = cafe and is_open(cafe, minute) and not is_open(cafe, closes % 10080)
 $$;
 
 create table if not exists password_resets (

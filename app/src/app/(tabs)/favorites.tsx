@@ -25,7 +25,7 @@ export default function Favorites() {
   useFocusEffect(load)
 
   return (
-    <View style={{ flex: 1, paddingTop: insets.top }}>
+    <View style={{ flex: 1, paddingTop: insets.top, width: '100%', maxWidth: 720, alignSelf: 'center' }}>
       <Text accessibilityRole="header" style={s.title}>我的收藏</Text>
       {!user ? <Empty icon="heart-outline" title="把喜歡的店留在這裡" body="登入後，點愛心就能收藏，換手機也不會不見。"><Button title="登入或註冊" onPress={() => router.push('/login')} /></Empty>
         : error ? <Empty icon="cloud-offline-outline" title="載入失敗" body={error}><Button title="再試一次" onPress={load} /></Empty>
