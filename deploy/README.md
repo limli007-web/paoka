@@ -2,57 +2,45 @@
 
 一台 Linux 雲端主機，跑三個容器：資料庫、API、web（Caddy：提供網頁版，並自動申請、更新 HTTPS 憑證）。
 
-## 先準備
+## 1. 租主機
 
-- **主機**：Ubuntu 24.04，記憶體 2 GB 以上。選離台灣近的機房，例如台灣、東京、香港。
-- **網域**：例如 `paoka.你的網域`，新增一筆 A 記錄指向主機 IP。
-- **防火牆**：開放 TCP 22、80、443。80 不能關，申請憑證要用。
+向任一家主機商租一台：
 
-以下指令都在主機上執行。
+- 系統 **Ubuntu 24.04**，記憶體 2 GB 以上，硬碟 20 GB 以上
+- 機房選台灣、東京或香港
+- 防火牆開放 TCP **22、80、443**
 
-## 第一次安裝
+## 2. 設定網域
 
-安裝 Docker：
+在買網域的地方新增一筆 **A 記錄**（例如 `paoka.你的網域`），指向主機 IP。
 
-```bash
-curl -fsSL https://get.docker.com | sudo sh
-```
+還沒有網域也能先測試：安裝時直接按 Enter，會使用免費網址 `主機IP.sslip.io`。這是第三方的公益服務，**正式公開前請換成自己的網域**。
 
-讓目前的使用者可以直接用 Docker，完成後登出再登入一次：
+## 3. 安裝
 
-```bash
-sudo usermod -aG docker $USER
-```
-
-下載程式並產生設定檔：
+在主機商後台開啟主機的終端機（常叫 Console 或 SSH），貼上：
 
 ```bash
-git clone https://github.com/limli007-web/paoka.git && cd paoka/deploy && ./setup.sh
+sudo bash -c "$(curl -fsSL https://raw.githubusercontent.com/limli007-web/paoka/main/deploy/install.sh)"
 ```
 
-填寫 `DOMAIN`、`OPERATOR_NAME`、`CONTACT_EMAIL`（寄信設定可以之後再填）：
+它會問網域、營運者名稱、聯絡信箱（後兩項會公開顯示在隱私權政策，請用願意公開的信箱），接著安裝 Docker、啟動網站並匯入店家。記憶體較小的主機會加上 2 GB 虛擬記憶體。
+
+看到「完成！」就能用瀏覽器開網站。手機可用瀏覽器選單的「加入主畫面」。
+
+以下指令都要先進入這個資料夾，並取得管理權限：
 
 ```bash
-nano .env
+sudo -i
 ```
-
-啟動：
 
 ```bash
-docker compose up -d --build --wait
+cd /opt/paoka/deploy
 ```
 
-匯入台北、台中的店家：
+## 4. 設定管理員
 
-```bash
-docker compose run --rm api npm run import
-```
-
-用瀏覽器開 `https://你的網域`，看到咖啡廳地圖就完成了。手機可用瀏覽器選單的「加入主畫面」，之後像 app 一樣開啟。
-
-打不開時，先看 `https://你的網域/api/health` 有沒有顯示 `{"ok":true}`。
-
-接著在網頁上註冊，回到主機把自己設為管理員，再登出登入一次：
+先在網頁上註冊，再回到主機執行，然後在網頁登出再登入：
 
 ```bash
 docker compose exec api npm run make-admin -- 你的Email
@@ -68,10 +56,12 @@ cd app && EXPO_PUBLIC_API_URL=https://你的網域/api npx expo run:ios
 
 ## 日常維護
 
-更新到最新版（資料表會自動更新，更新前先備份）：
+更新到最新版：再執行一次上面的安裝指令。它會先備份，不會動到設定與資料。
+
+更換網域或補上寄信設定：修改 `.env`，再執行下一個指令。
 
 ```bash
-./backup.sh && git pull && docker compose up -d --build --wait
+nano .env
 ```
 
 改過 `.env` 之後套用：
@@ -94,10 +84,10 @@ docker compose logs --tail 100 api
 ./backup.sh
 ```
 
-每天凌晨自動備份：執行 `crontab -e`，加入這一行（路徑換成你的）：
+每天凌晨自動備份：執行 `crontab -e`，加入這一行：
 
 ```
-17 4 * * * /home/ubuntu/paoka/deploy/backup.sh >> /home/ubuntu/paoka-backup.log 2>&1
+17 4 * * * /opt/paoka/deploy/backup.sh >> /var/log/paoka-backup.log 2>&1
 ```
 
 - 備份含用戶 Email，請妥善保管，並**定期複製到另一台機器**；只放在同一台主機，主機壞了就一起消失。
